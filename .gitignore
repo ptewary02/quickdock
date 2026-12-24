@@ -1,0 +1,12 @@
+# macOS metadata
+.DS_Store
+__MACOSX/
+._*
+
+# Editor temp files
+tempCodeRunnerFile.*
+.vscode/
+.idea/
+
+# Archives
+*.zip

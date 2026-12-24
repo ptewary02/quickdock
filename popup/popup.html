@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuickDock</title>
+  <link rel="icon" type="image/png" href="../icons/icon-32.png" />
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="app" id="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="brand">
+        <img src="../icons/icon-32.png" alt="" class="brand-logo" width="22" height="22" />
+        <h1 class="brand-title">QuickDock</h1>
+        <span class="brand-count" id="linkCount" title="Saved links">0</span>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="settingsBtn" title="Settings & backup" aria-label="Settings and backup">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+
+        <button type="button" class="btn-add" id="addLinkBtn" title="Add new link (N)" aria-label="Add new link">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 5v14M5 12h14"></path>
+          </svg>
+          <span>Add</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Search bar (shown when links exist) -->
+    <div class="search-wrap" id="searchWrap" hidden>
+      <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"></circle>
+        <path d="M21 21l-4.35-4.35"></path>
+      </svg>
+      <input
+        type="search"
+        id="searchInput"
+        class="search-input"
+        placeholder="Filter profiles or projects…"
+        autocomplete="off"
+        spellcheck="false"
+        aria-label="Filter saved links"
+      />
+      <kbd class="search-kbd" aria-hidden="true">/</kbd>
+    </div>
+
+    <!-- Main scrollable area -->
+    <main class="content" id="content">
+      <!-- Empty state -->
+      <section class="empty-state" id="emptyState">
+        <div class="empty-card">
+          <div class="empty-icon-wrap">
+            <img src="../icons/icon-48.png" alt="QuickDock" width="36" height="36" />
+          </div>
+          <h2 class="empty-title">Park your application links</h2>
+          <p class="empty-subtitle">
+            Store your profiles, resume, and project URLs once. Copy or auto-fill them into any job form in one click.
+          </p>
+
+          <div class="quick-setup">
+            <span class="quick-setup-label">Quick start</span>
+            <div class="chip-grid" id="emptyQuickChips"></div>
+          </div>
+
+          <button type="button" class="btn-primary btn-full" id="emptyAddBtn">
+            Add your first link
+          </button>
+        </div>
+      </section>
+
+      <!-- No search matches -->
+      <section class="no-results" id="noResults" hidden>
+        <p>No links match "<span id="noResultsQuery"></span>".</p>
+        <button type="button" class="btn-ghost" id="clearSearchBtn">Clear filter</button>
+      </section>
+
+      <!-- Dynamic sections container -->
+      <div class="sections" id="sections"></div>
+    </main>
+
+    <!-- Bottom utility bar -->
+    <footer class="footer" id="footer" hidden>
+      <button type="button" class="btn-footer" id="copyBundleBtn" title="Copy all profile links as a clean text block">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span>Copy core bundle</span>
+      </button>
+
+      <span class="footer-hint" title="Right-click any input field to insert via QuickDock">
+        Tip: Right-click to fill
+      </span>
+    </footer>
+
+    <!-- Add / Edit Link Sheet -->
+    <div class="sheet-backdrop" id="linkModalBackdrop" hidden>
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="linkModalTitle">
+        <div class="sheet-header">
+          <h2 class="sheet-title" id="linkModalTitle">Add link</h2>
+          <button type="button" class="icon-btn" id="closeLinkModalBtn" aria-label="Close">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M18 6L6 18M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
+
+        <form id="linkForm" class="sheet-body" novalidate>
+          <input type="hidden" id="editLinkId" />
+
+          <div class="presets-row" id="modalPresets">
+            <span class="presets-label">Presets:</span>
+            <div class="presets-chips" id="modalPresetChips"></div>
+          </div>
+
+          <div class="field">
+            <span class="field-label" id="sectionGroupLabel">Section</span>
+            <div class="segmented" role="radiogroup" aria-labelledby="sectionGroupLabel">
+              <input type="radio" id="catProfile" name="category" value="profile" checked />
+              <label for="catProfile">Profile</label>
+              <input type="radio" id="catProject" name="category" value="project" />
+              <label for="catProject">Project</label>
+              <input type="radio" id="catOther" name="category" value="other" />
+              <label for="catOther">Other</label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="linkLabel" class="field-label">Label</label>
+            <input
+              type="text"
+              id="linkLabel"
+              class="text-input"
+              placeholder="e.g. LinkedIn, Resume (PDF), Portfolio"
+              maxlength="60"
+              required
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="field">
+            <label for="linkUrl" class="field-label">Link or value</label>
+            <input
+              type="text"
+              id="linkUrl"
+              class="text-input mono"
+              placeholder="https://linkedin.com/in/your-id"
+              required
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <span class="field-error" id="linkUrlError" hidden></span>
+          </div>
+
+          <div class="field">
+            <label for="linkNote" class="field-label">Short note <span class="optional">(optional)</span></label>
+            <input
+              type="text"
+              id="linkNote"
+              class="text-input"
+              placeholder="e.g. Updated Dec 2026 or Next.js + Postgres"
+              maxlength="80"
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="sheet-actions">
+            <button type="button" class="btn-secondary" id="cancelLinkModalBtn">Cancel</button>
+            <button type="submit" class="btn-primary" id="saveLinkBtn">Save link</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Settings & Backup Sheet -->
+    <div class="sheet-backdrop" id="settingsModalBackdrop" hidden>
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+        <div class="sheet-header">
+          <h2 class="sheet-title" id="settingsModalTitle">Settings & backup</h2>
+          <button type="button" class="icon-btn" id="closeSettingsBtn" aria-label="Close">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M18 6L6 18M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="sheet-body settings-body">
+          <div class="setting-row">
+            <div>
+              <div class="setting-name">Keyboard shortcut</div>
+              <div class="setting-desc">Change at chrome://extensions/shortcuts</div>
+            </div>
+            <kbd class="shortcut-badge">Alt+Shift+Q</kbd>
+          </div>
+
+          <div class="setting-divider"></div>
+
+          <div class="setting-group">
+            <div class="setting-name">Backup & transfer</div>
+            <p class="setting-desc">Links sync automatically across Chrome when signed in. Export a JSON copy anytime.</p>
+            <div class="backup-actions">
+              <button type="button" class="btn-secondary" id="exportBtn">Export JSON</button>
+              <button type="button" class="btn-secondary" id="importBtn">Import JSON</button>
+              <input type="file" id="importFileInput" accept=".json,application/json" hidden />
+            </div>
+          </div>
+
+          <div class="setting-divider"></div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-name">Clear all links</div>
+              <div class="setting-desc">Removes all saved items from QuickDock</div>
+            </div>
+            <button type="button" class="btn-danger-ghost" id="clearAllBtn">Clear all</button>
+          </div>
+
+          <div class="storage-meta" id="storageMeta">QuickDock v1.0.0 · Stored locally via Chrome Sync</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating toast notification -->
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+      <span class="toast-text" id="toastText"></span>
+      <button type="button" class="toast-action" id="toastActionBtn" hidden></button>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
